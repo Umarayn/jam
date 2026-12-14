@@ -10,7 +10,7 @@ const CITY={Makassar:[-5.1477,119.4327,8],Maros:[-5.006,119.573,8],Gowa:[-5.21,1
 const DEF={nama:'Masjid Umarayn',alamat:'Jalan Inspeksi PAM Nipa-nipa, Makassar',kota:'Makassar',hijri:0,
 iq:{Subuh:30,Dzuhur:18,Ashar:18,Maghrib:13,Isya:18},kor:Object.fromEntries(ALL.map(n=>[n,0])),khutbah:30,shalat:10,
 bg:'',tema:0,showJumat:true,jumatSelalu:false,jumat:{tgl:'2026-12-11',khatib:'Ust. Dr. Arfan Arifuddin, M.Ag.',imam:'Ust. Fuad Khairi',muadzin:'Akh Abdurrahman bin Arifin Lihawa'},showKas:true,saldo:848650,masuk:497000,keluar:0,showMajelis:true,majelis:'',showInfo:false,info:'',
-run:['Masjid Umarayn Makassar — Jalan Inspeksi PAM Nipa-nipa','Mohon luruskan dan rapatkan shaf, serta nonaktifkan HP.','','','','','','','',''],aktif:0,
+run:['Masjid Umarayn Berdaya dengan Muamalah','Mohon luruskan dan rapatkan shaf, serta nonaktifkan HP.','','','','','','','',''],aktif:0,
 tidur:false,tidurMulai:'22:00',tidurSelesai:'03:30',suara:'beep',adzan:'',
 mur:Object.fromEntries(P.map(n=>[n,{on:false,menit:10,file:''}])),
 infaq:true,judul:'INFAQ PEMBANGUNAN MASJID UMARAYN',jeda:60,lama:15,rek:'',an:'',rek2:'',an2:'',qris:''};
