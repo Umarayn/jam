@@ -39,7 +39,7 @@ const BLN=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','S
 
 /* ---- suara ---- */
 let ctx,playing='';const au=$('#au');
-function beep(){if(!ctx)return;const t=ctx.currentTime;[784,988,1175].forEach((f,i)=>[[1,.45],[2,.14]].forEach(([x,v])=>{const o=ctx.createOscillator(),g=ctx.createGain(),a=t+i;o.frequency.value=f*x;g.gain.setValueAtTime(.001,a);g.gain.exponentialRampToValueAtTime(v,a+.02);g.gain.exponentialRampToValueAtTime(.001,a+1);o.connect(g);g.connect(ctx.destination);o.start(a);o.stop(a+1)}))}
+function beep(){if(!ctx)return;for(let i=0;i<4;i++){const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=880;g.gain.value=.3;o.connect(g).connect(ctx.destination);o.start(ctx.currentTime+i*.6);o.stop(ctx.currentTime+i*.6+.3)}}
 function play(key,id){if(playing===key)return;playing=key;au.src=media(id);au.play().catch(()=>{})}
 function stop(){if(playing){au.pause();playing=''}}
 $('#unlock').onclick=()=>{ctx=new AudioContext;ctx.resume();au.play().catch(()=>{});$('#unlock').hidden=true;document.documentElement.requestFullscreen?.().catch(()=>{})};
