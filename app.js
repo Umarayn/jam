@@ -1,7 +1,7 @@
 const URL_='https://nernkisjlyandaetdhyb.supabase.co',KEY='sb_publishable_ee6u4QzFapxoOb-UdBWmDA_0gpP-WJz';
 const media=p=>URL_+'/storage/v1/object/public/jam/'+encodeURIComponent(p);
-const LATAR=[['','Masjid Senja','bg.svg'],['latar/pola-bintang.svg','Pola Bintang'],['latar/mihrab.svg','Mihrab Emas'],['latar/malam.svg','Malam Hilal'],['latar/fajar.svg','Fajar Subuh'],['latar/lentera.svg','Lentera'],['latar/navy-elegan.svg','Navy Elegan'],['latar/khatam-emas.svg','Khatam Emas'],['latar/girih.svg','Girih'],['latar/arabesque.svg','Arabesque'],['latar/kisi-maroko.svg','Kisi Maroko'],['latar/anyaman.svg','Anyaman Emas']];
-const gambar=v=>v.startsWith('latar/')?v+'?v=19':media(v);
+const LATAR=[['','Masjid Senja','bg.svg'],['latar/pola-bintang.svg','Pola Bintang'],['latar/mihrab.svg','Mihrab Emas'],['latar/malam.svg','Malam Hilal'],['latar/fajar.svg','Fajar Subuh'],['latar/lentera.svg','Lentera'],['latar/navy-elegan.svg','Navy Elegan'],['latar/khatam-emas.svg','Khatam Emas'],['latar/girih.svg','Girih'],['latar/arabesque.svg','Arabesque'],['latar/kisi-maroko.svg','Kisi Maroko'],['latar/anyaman.svg','Anyaman Emas'],['latar/navy-polos.svg','Navy Polos'],['latar/putih-polos.svg','Putih Polos'],['latar/putih-bintang.svg','Putih Bintang'],['latar/putih-arabesque.svg','Putih Arabesque'],['latar/putih-girih.svg','Putih Girih']];
+const gambar=v=>v.startsWith('latar/')?v+'?v=20':media(v);
 const galeri=()=>'<b>Pilih latar layar TV</b><div class="galeri">'+LATAR.map(([v,n,f])=>`<label><input type="radio" name="latar" value="${v}" ${S.bg===v?'checked':''}><img alt="" src="${f||gambar(v)}"><span>${n}</span></label>`).join('')+'</div><p class="note">Ketuk gambar, lalu tekan Simpan Pengaturan.</p>';
 const api=(path,body)=>fetch(URL_+path,{method:body?'POST':'GET',cache:'no-store',headers:{apikey:KEY,'Content-Type':'application/json'},body:body&&JSON.stringify(body)}).then(async r=>{if(!r.ok)throw Object.assign(new Error((await r.json().catch(()=>({}))).error||'server'),{});return r.json()});
 const PESAN={salah:'PIN salah',terkunci:'Terlalu banyak percobaan. Coba lagi 15 menit.',format:'Format tidak didukung',data_tidak_valid:'Data tidak valid'};
@@ -53,7 +53,7 @@ addEventListener('resize',skala);skala();
 let beeped='',slideHtml='',overHtml='';
 function set(el,html,old){if(html!==old)el.innerHTML=html;return html}
 function tick(){if($('#tv').hidden)return;const t=now(),T=jadwal(t),sec=t.s,jum=t.dow===5;
- const tv=$('#tv');tv.className='t'+(+S.tema||0)+(S.bg?'':' noimg');const bg=S.bg?`url("${gambar(S.bg)}")`:'';if(tv.dataset.bg!==bg){tv.dataset.bg=bg;tv.style.backgroundImage=bg}
+ const tv=$('#tv');tv.className='t'+(+S.tema||0)+(S.bg?'':' noimg')+(S.bg.startsWith('latar/putih')?' terang':'');const bg=S.bg?`url("${gambar(S.bg)}")`:'';if(tv.dataset.bg!==bg){tv.dataset.bg=bg;tv.style.backgroundImage=bg}
  $('#nm').textContent=S.nama.toUpperCase();const own=S.nama.trim().toLowerCase()==='masjid umarayn';$('#lg').hidden=!own;$('#nm').hidden=own;$('#addr').textContent=S.alamat;$('#addr').hidden=own;$('#tag').textContent=S.alamat;
  const h=hijriah(Math.floor(+t.date/864e5)+(+S.hijri||0));
  $('#day').textContent=HARI[t.dow];$('#tgl').textContent=`${t.d} ${BLN[t.m-1]} ${t.y}`;
