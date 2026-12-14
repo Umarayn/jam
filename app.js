@@ -69,11 +69,14 @@ function tick(){if($('#tv').hidden)return;const t=now(),T=jadwal(t),sec=t.s,jum=
    if(S.suara==='adzan'&&S.adzan&&d<360){play('a'+n,S.adzan);audio=true}
    if(d<azan)over=`<div>Telah masuk waktu</div><strong>${label(n).toUpperCase()}</strong><div>${hm(T[n])}</div>`;
    else if(d<azan+iq){const l=azan+iq-d;over=`<div>${fr?'Khutbah Jumat':'Menuju Iqomah '+n}</div><strong>${String(Math.floor(l/60)).padStart(2,'0')}:${String(l%60).padStart(2,'0')}</strong><div>Perbanyak doa di antara adzan dan iqomah</div>`}
-   else{cls='black';over='<div>Luruskan dan rapatkan shaf. Mohon tenang, sholat sedang berlangsung.</div>'}}}
+   else if(d<azan+iq+60){if(beeped!==k+'iq'&&d<azan+iq+5){beeped=k+'iq';beep()}
+    over=`<div>${fr?'Waktu Sholat Jumat':'Waktu Iqomah '+n}</div><strong class="segera">Segera Tunaikan Sholat</strong><div>Luruskan dan rapatkan shaf, nonaktifkan HP</div>`}
+   else{cls='black';over=`<strong class="jamsholat">${hm(sec/60)}</strong>`}}}
  if(!audio)stop();
  if(!over&&S.tidur){const a=S.tidurMulai,b=S.tidurSelesai,c=hm(sec/60);if(a<=b?c>=a&&c<b:c>=a||c<b){cls='black';over=`<strong>${c}</strong>`}}
  const cyc=(+S.jeda||60)+(+S.lama||15);
  if(!over&&S.infaq&&sec%cyc>=+S.jeda){over=`<div>${esc(S.judul)}</div>${S.qris?`<img alt="QRIS" src="${media(S.qris)}">`:''}${S.rek?`<div>${esc(S.rek)}<br>a.n. ${esc(S.an)}</div>`:''}${S.rek2?`<div>${esc(S.rek2)}<br>a.n. ${esc(S.an2)}</div>`:''}`;if(!S.qris&&!S.rek)over=''}
+ $('#unlock').style.visibility=cls==='black'?'hidden':'';
  const o=$('#over');o.hidden=!over;o.className='over '+cls;overHtml=set(o,over,overHtml);
  const sl=[];
  const J=S.jumat,hariIni=`${t.y}-${String(t.m).padStart(2,'0')}-${String(t.d).padStart(2,'0')}`;
