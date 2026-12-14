@@ -1,8 +1,8 @@
 const URL_='https://nernkisjlyandaetdhyb.supabase.co',KEY='sb_publishable_ee6u4QzFapxoOb-UdBWmDA_0gpP-WJz';
 const media=p=>URL_+'/storage/v1/object/public/jam/'+encodeURIComponent(p);
-const LATAR=[['','Masjid Senja','bg.svg'],['latar/pola-bintang.svg','Pola Bintang'],['latar/mihrab.svg','Mihrab Emas'],['latar/malam.svg','Malam Hilal'],['latar/fajar.svg','Fajar Subuh'],['latar/lentera.svg','Lentera'],['latar/navy-elegan.svg','Navy Elegan']];
-const gambar=v=>v.startsWith('latar/')?v:media(v);
-const galeri=()=>'<b>Pilih latar layar TV</b><div class="galeri">'+LATAR.map(([v,n,f])=>`<label><input type="radio" name="latar" value="${v}" ${S.bg===v?'checked':''}><img alt="" src="${f||v}"><span>${n}</span></label>`).join('')+'</div><p class="note">Ketuk gambar, lalu tekan Simpan Pengaturan.</p>';
+const LATAR=[['','Masjid Senja','bg.svg'],['latar/pola-bintang.svg','Pola Bintang'],['latar/mihrab.svg','Mihrab Emas'],['latar/malam.svg','Malam Hilal'],['latar/fajar.svg','Fajar Subuh'],['latar/lentera.svg','Lentera'],['latar/navy-elegan.svg','Navy Elegan'],['latar/khatam-emas.svg','Khatam Emas'],['latar/girih.svg','Girih'],['latar/arabesque.svg','Arabesque'],['latar/kisi-maroko.svg','Kisi Maroko'],['latar/anyaman.svg','Anyaman Emas']];
+const gambar=v=>v.startsWith('latar/')?v+'?v=15':media(v);
+const galeri=()=>'<b>Pilih latar layar TV</b><div class="galeri">'+LATAR.map(([v,n,f])=>`<label><input type="radio" name="latar" value="${v}" ${S.bg===v?'checked':''}><img alt="" src="${f||gambar(v)}"><span>${n}</span></label>`).join('')+'</div><p class="note">Ketuk gambar, lalu tekan Simpan Pengaturan.</p>';
 const api=(path,body)=>fetch(URL_+path,{method:body?'POST':'GET',cache:'no-store',headers:{apikey:KEY,'Content-Type':'application/json'},body:body&&JSON.stringify(body)}).then(async r=>{if(!r.ok)throw Object.assign(new Error((await r.json().catch(()=>({}))).error||'server'),{});return r.json()});
 const PESAN={salah:'PIN salah',terkunci:'Terlalu banyak percobaan. Coba lagi 15 menit.',format:'Format tidak didukung',data_tidak_valid:'Data tidak valid'};
 let pin='';try{pin=localStorage.getItem('jam_pin')||''}catch{}
