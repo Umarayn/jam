@@ -45,6 +45,7 @@ function stop(){if(playing){au.pause();playing=''}}
 $('#unlock').onclick=()=>{ctx=new AudioContext;ctx.resume();au.play().catch(()=>{});$('#unlock').hidden=true;document.documentElement.requestFullscreen?.().catch(()=>{})};
 
 /* ---- layar TV ---- */
+function paskan(el){let u=2.9;el.style.fontSize=u+'vw';while(u>1.2&&el.scrollHeight>el.clientHeight+1){u-=.1;el.style.fontSize=u+'vw'}}
 let beeped='',slideHtml='',overHtml='';
 function set(el,html,old){if(html!==old)el.innerHTML=html;return html}
 function tick(){if($('#tv').hidden)return;const t=now(),T=jadwal(t),sec=t.s,jum=t.dow===5;
@@ -75,11 +76,12 @@ function tick(){if($('#tv').hidden)return;const t=now(),T=jadwal(t),sec=t.s,jum=
  const o=$('#over');o.hidden=!over;o.className='over '+cls;overHtml=set(o,over,overHtml);
  const sl=[];
  const J=S.jumat,hariIni=`${t.y}-${String(t.m).padStart(2,'0')}-${String(t.d).padStart(2,'0')}`;
- if(S.showJumat&&J.tgl>=hariIni&&(S.jumatSelalu||t.dow===4||t.dow===5)){const [y,m,d]=J.tgl.split('-');sl.push(`<h3>Petugas Sholat Jumat</h3>${+d} ${BLN[m-1]} ${y}<br>Khatib: <b>${esc(J.khatib)}</b><br>Imam: <b>${esc(J.imam)}</b><br>Muadzin / Bilal: <b>${esc(J.muadzin)}</b>`)}
- if(S.showKas)sl.push(`<h3>Laporan Keuangan Masjid</h3>Saldo awal: ${rp(S.saldo)}<br>Pemasukan: ${rp(S.masuk)}<br>Pengeluaran: ${rp(S.keluar)}<br><b>Saldo akhir: ${rp(+S.saldo+ +S.masuk-S.keluar)}</b>`);
- if(S.showMajelis&&S.majelis)sl.push(`<h3>Jadwal Kajian</h3>${esc(S.majelis)}`);
- if(S.showInfo&&S.info)sl.push(`<h3>Pengumuman</h3>${esc(S.info)}`);
- const tampil=sl.length&&sec%30>=18;$('#fs').classList.toggle('off',!tampil);$('#fj').classList.toggle('off',!!tampil);if(tampil)slideHtml=set($('#slide'),sl[Math.floor(sec/30)%sl.length],slideHtml)}
+ const kartu=(judul,isi)=>`<h3>${judul}</h3><div class="isi">${isi}</div>`,baris=(a,b,c='')=>`<div class="br ${c}"><span>${a}</span><b>${b}</b></div>`;
+ if(S.showJumat&&J.tgl>=hariIni&&(S.jumatSelalu||t.dow===4||t.dow===5)){const [y,m,d]=J.tgl.split('-');sl.push(kartu('Petugas Sholat Jumat',`<div class="tg">${+d} ${BLN[m-1]} ${y}</div>`+baris('Khatib',esc(J.khatib))+baris('Imam',esc(J.imam))+baris('Muadzin',esc(J.muadzin))))}
+ if(S.showKas)sl.push(kartu('Laporan Keuangan Masjid',baris('Saldo awal',rp(S.saldo),'uang')+baris('Pemasukan',rp(S.masuk),'uang')+baris('Pengeluaran',rp(S.keluar),'uang')+baris('Saldo akhir',rp(+S.saldo+ +S.masuk-S.keluar),'uang total')));
+ if(S.showMajelis&&S.majelis)sl.push(kartu('Jadwal Kajian',`<div class="teks">${esc(S.majelis)}</div>`));
+ if(S.showInfo&&S.info)sl.push(kartu('Pengumuman',`<div class="teks">${esc(S.info)}</div>`));
+ const tampil=sl.length&&sec%30>=12;$('#fs').classList.toggle('off',!tampil);$('#fj').classList.toggle('off',!!tampil);if(tampil){const el=$('#slide'),html=sl[Math.floor(sec/30)%sl.length];if(html!==slideHtml){el.innerHTML=slideHtml=html;paskan(el)}}}
 setInterval(tick,1000);
 
 /* ---- remote ---- */
