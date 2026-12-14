@@ -39,7 +39,7 @@ const BLN=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','S
 
 /* ---- suara ---- */
 let ctx,playing='';const au=$('#au');
-function beep(){if(!ctx)return;for(let i=0;i<4;i++){const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=880;g.gain.value=.3;o.connect(g).connect(ctx.destination);o.start(ctx.currentTime+i*.6);o.stop(ctx.currentTime+i*.6+.3)}}
+function beep(){if(!ctx)return;const t=ctx.currentTime;[784,988,1175].forEach((f,i)=>[[1,.45],[2,.14]].forEach(([x,v])=>{const o=ctx.createOscillator(),g=ctx.createGain(),a=t+i;o.frequency.value=f*x;g.gain.setValueAtTime(.001,a);g.gain.exponentialRampToValueAtTime(v,a+.02);g.gain.exponentialRampToValueAtTime(.001,a+1);o.connect(g);g.connect(ctx.destination);o.start(a);o.stop(a+1)}))}
 function play(key,id){if(playing===key)return;playing=key;au.src=media(id);au.play().catch(()=>{})}
 function stop(){if(playing){au.pause();playing=''}}
 $('#unlock').onclick=()=>{ctx=new AudioContext;ctx.resume();au.play().catch(()=>{});$('#unlock').hidden=true;document.documentElement.requestFullscreen?.().catch(()=>{})};
@@ -67,10 +67,10 @@ function tick(){if($('#tv').hidden)return;const t=now(),T=jadwal(t),sec=t.s,jum=
   if(m.on&&m.file&&d<0&&d>=-m.menit*60){play('m'+n,m.file);audio=true}
   if(d>=0&&d<azan+iq+sh){cls='fase';const k=t.d+n;if(beeped!==k&&d<5){beeped=k;S.suara==='adzan'&&S.adzan?0:beep()}
    if(S.suara==='adzan'&&S.adzan&&d<360){play('a'+n,S.adzan);audio=true}
-   if(d<azan)over=`<div>Telah masuk waktu</div><strong class="nama">${label(n).toUpperCase()}</strong><div class="jam">${hm(T[n])}</div>${fr?'':`<div class="hitung">Iqomah dalam <b>${String(Math.floor((azan+iq-d)/60)).padStart(2,'0')}:${String((azan+iq-d)%60).padStart(2,'0')}</b></div>`}`;
-   else if(d<azan+iq){const l=azan+iq-d;over=`<div>${fr?'Khutbah Jumat':'Menuju Iqomah '+n}</div><strong>${(String(Math.floor(l/60)).padStart(2,'0')+':'+String(l%60).padStart(2,'0')).replace(/\d/g,'<i>$&</i>')}</strong><div>Perbanyak doa di antara adzan dan iqomah</div>`}
+   if(d<azan)over=`<div>Telah masuk waktu</div><strong class="nama">${label(n).toUpperCase()}</strong><div class="jam">${hm(T[n])}</div>${fr?'':`<div class="hitung">Iqamah dalam <b>${String(Math.floor((azan+iq-d)/60)).padStart(2,'0')}:${String((azan+iq-d)%60).padStart(2,'0')}</b></div>`}`;
+   else if(d<azan+iq){const l=azan+iq-d;over=`<div>${fr?'Khutbah Jumat':'Menuju Waktu Iqamah '+n}</div><strong>${(String(Math.floor(l/60)).padStart(2,'0')+':'+String(l%60).padStart(2,'0')).replace(/\d/g,'<i>$&</i>')}</strong><div>Perbanyak doa di antara adzan dan iqamah</div>`}
    else if(d<azan+iq+60){if(beeped!==k+'iq'&&d<azan+iq+5){beeped=k+'iq';beep()}
-    over=`<div>${fr?'Waktu Sholat Jumat':'Waktu Iqomah '+n}</div><strong class="segera">Segera<br>Tunaikan Sholat</strong><div>Luruskan dan rapatkan shaf, nonaktifkan HP</div>`}
+    over=`<div>${fr?'Waktu Sholat Jumat':'Waktu Iqamah '+n}</div><strong class="segera">Segera<br>Tunaikan Sholat</strong><div>Luruskan dan rapatkan shaf, nonaktifkan HP</div>`}
    else{cls='black';over=`<strong class="jamsholat">${hm(sec/60)}</strong>`}}}
  if(!audio)stop();
  if(!over&&S.tidur){const a=S.tidurMulai,b=S.tidurSelesai,c=hm(sec/60);if(a<=b?c>=a&&c<b:c>=a||c<b){cls='black';over=`<strong>${c}</strong>`}}
@@ -97,7 +97,7 @@ const file=(k,l,acc,img)=>`<label>${l}<input type="file" accept="${acc}" data-fi
 const box=h=>`<div class="box">${h}</div>`;
 const PAGES={
 utama:['🕌','Pengaturan Utama','#e8920c',()=>box(inp('nama','Nama Masjid')+inp('alamat','Alamat')+sel('kota','Kota / Kabupaten',Object.keys(CITY).map(c=>[c,c]))+sel('hijri','Koreksi tanggal Hijriah',[-2,-1,0,1,2].map(v=>[v,v>0?'+'+v:v])))
- +box('<b>Jeda menuju iqomah (menit)</b><div class="cols">'+P.map(n=>inp('iq.'+n,n,'number','min=1 max=60')).join('')+'</div>'+inp('khutbah','Lama khutbah Jumat (menit)','number')+inp('shalat','Layar gelap saat sholat (menit)','number'))
+ +box('<b>Jeda menuju iqamah (menit)</b><div class="cols">'+P.map(n=>inp('iq.'+n,n,'number','min=1 max=60')).join('')+'</div>'+inp('khutbah','Lama khutbah Jumat (menit)','number')+inp('shalat','Layar gelap saat sholat (menit)','number'))
  +box('<b>Koreksi waktu (menit)</b><div class="note">Cocokkan dengan jadwal Kemenag. Contoh: 2 atau -2.</div><div class="cols">'+ALL.map(n=>inp('kor.'+n,n==='Terbit'?'Syuruq':n,'number')).join('')+'</div>')
  +box(file('bg','Foto latar belakang','image/*',1))],
 slide:['📢','Slideshow','#e8920c',()=>box('<b>Petugas Sholat Jumat</b>'+chk('showJumat','Tampilkan di layar')+inp('jumat.tgl','Tanggal','date')+inp('jumat.khatib','Nama Khatib')+inp('jumat.imam','Nama Imam')+inp('jumat.muadzin','Nama Muadzin / Bilal')+chk('jumatSelalu','Tampilkan setiap hari')+'<p class="note">Jika tidak dicentang, hanya tampil Kamis dan Jumat. Slide tidak tampil bila tanggalnya sudah lewat.</p>')+box(chk('showKas','Tampilkan laporan keuangan')+inp('saldo','Saldo awal (Rp)','number')+inp('masuk','Pemasukan / Jumat (Rp)','number')+inp('keluar','Pengeluaran operasional (Rp)','number'))+box(chk('showMajelis','Tampilkan jadwal kajian')+area('majelis','Jadwal kajian'))+box(chk('showInfo','Tampilkan pengumuman')+area('info','Isi pengumuman'))],
