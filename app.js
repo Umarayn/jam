@@ -57,7 +57,7 @@ function tick(){if($('#tv').hidden)return;const t=now(),T=jadwal(t),sec=t.s,jum=
  $('#hb').textContent=h.b;$('#hij').textContent=`${h.d} ${h.y} H`;
  const c=hm(sec/60).split(':');$('#ck1').textContent=c[0];$('#ck2').textContent=c[1];$('#sep').style.opacity=sec%2?.25:1;
  [['hh',(sec/120)%360],['hmn',(sec/10)%360],['hs',(sec%60)*6]].forEach(([i,a])=>document.getElementById(i).setAttribute('transform',`rotate(${a} 100 100)`));
- const label=n=>jum&&n==='Dzuhur'?'Jumat':n;
+ const label=n=>n==='Terbit'?'Syuruq':jum&&n==='Dzuhur'?'Jumat':n;
  let nx=P.find(n=>T[n]*60>sec),left=nx?T[nx]*60-sec:T.Subuh*60+86400-sec;nx=nx||'Subuh';
  const sisa=`-${String(Math.floor(left/3600)).padStart(2,'0')}:${String(Math.floor(left/60)%60).padStart(2,'0')}:${String(left%60).padStart(2,'0')}`;
  $('#times').innerHTML=ALL.map(n=>`<div class="${n===nx?'next':''}"><span>${label(n)}</span><b>${hm(T[n])}</b><i>${n===nx?sisa:''}</i></div>`).join('');
@@ -98,7 +98,7 @@ const box=h=>`<div class="box">${h}</div>`;
 const PAGES={
 utama:['🕌','Pengaturan Utama','#e8920c',()=>box(inp('nama','Nama Masjid')+inp('alamat','Alamat')+sel('kota','Kota / Kabupaten',Object.keys(CITY).map(c=>[c,c]))+sel('hijri','Koreksi tanggal Hijriah',[-2,-1,0,1,2].map(v=>[v,v>0?'+'+v:v])))
  +box('<b>Jeda menuju iqomah (menit)</b><div class="cols">'+P.map(n=>inp('iq.'+n,n,'number','min=1 max=60')).join('')+'</div>'+inp('khutbah','Lama khutbah Jumat (menit)','number')+inp('shalat','Layar gelap saat sholat (menit)','number'))
- +box('<b>Koreksi waktu (menit)</b><div class="note">Cocokkan dengan jadwal Kemenag. Contoh: 2 atau -2.</div><div class="cols">'+ALL.map(n=>inp('kor.'+n,n,'number')).join('')+'</div>')
+ +box('<b>Koreksi waktu (menit)</b><div class="note">Cocokkan dengan jadwal Kemenag. Contoh: 2 atau -2.</div><div class="cols">'+ALL.map(n=>inp('kor.'+n,n==='Terbit'?'Syuruq':n,'number')).join('')+'</div>')
  +box(file('bg','Foto latar belakang','image/*',1))],
 slide:['📢','Slideshow','#e8920c',()=>box('<b>Petugas Sholat Jumat</b>'+chk('showJumat','Tampilkan di layar')+inp('jumat.tgl','Tanggal','date')+inp('jumat.khatib','Nama Khatib')+inp('jumat.imam','Nama Imam')+inp('jumat.muadzin','Nama Muadzin / Bilal')+chk('jumatSelalu','Tampilkan setiap hari')+'<p class="note">Jika tidak dicentang, hanya tampil Kamis dan Jumat. Slide tidak tampil bila tanggalnya sudah lewat.</p>')+box(chk('showKas','Tampilkan laporan keuangan')+inp('saldo','Saldo awal (Rp)','number')+inp('masuk','Pemasukan / Jumat (Rp)','number')+inp('keluar','Pengeluaran operasional (Rp)','number'))+box(chk('showMajelis','Tampilkan jadwal kajian')+area('majelis','Jadwal kajian'))+box(chk('showInfo','Tampilkan pengumuman')+area('info','Isi pengumuman'))],
 run:['📜','Running Text','#ec4899',()=>'<p class="note">Simpan 10 pesan, pilih satu untuk tayang.</p>'+S.run.map((_,i)=>box(`<label><input type="radio" name="aktif" value="${i}" ${S.aktif==i?'checked':''}>Pesan ke-${i+1}</label><textarea rows="2" data-k="run.${i}">${esc(S.run[i])}</textarea>`)).join('')],
