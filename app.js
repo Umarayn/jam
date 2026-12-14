@@ -55,7 +55,7 @@ function tick(){if($('#tv').hidden)return;const t=now(),T=jadwal(t),sec=t.s,jum=
  const h=hijriah(Math.floor(+t.date/864e5)+(+S.hijri||0));
  $('#day').textContent=HARI[t.dow];$('#tgl').textContent=`${t.d} ${BLN[t.m-1]} ${t.y}`;
  $('#hb').textContent=h.b;$('#hij').textContent=`${h.d} ${h.y} H`;
- const c=hm(sec/60).split(':');$('#ck1').textContent=c[0];$('#ck2').textContent=c[1];$('#sep').style.opacity=sec%2?.25:1;
+ const c=hm(sec/60).split(':');$('#ck1').textContent=c[0];$('#ck2').textContent=c[1];const dt=String(sec%60).padStart(2,'0');$('#ck3').textContent=dt;$('#sep').style.opacity=sec%2?.25:1;
  [['hh',(sec/120)%360],['hmn',(sec/10)%360],['hs',(sec%60)*6]].forEach(([i,a])=>document.getElementById(i).setAttribute('transform',`rotate(${a} 100 100)`));
  const label=n=>jum&&n==='Dzuhur'?'Jumat':n;
  let nx=P.find(n=>T[n]*60>sec),left=nx?T[nx]*60-sec:T.Subuh*60+86400-sec;nx=nx||'Subuh';
@@ -71,7 +71,7 @@ function tick(){if($('#tv').hidden)return;const t=now(),T=jadwal(t),sec=t.s,jum=
    else if(d<azan+iq){const l=azan+iq-d;over=`<div>${fr?'Khutbah Jumat':'Menuju Iqomah '+n}</div><strong>${String(Math.floor(l/60)).padStart(2,'0')}:${String(l%60).padStart(2,'0')}</strong><div>Perbanyak doa di antara adzan dan iqomah</div>`}
    else if(d<azan+iq+60){if(beeped!==k+'iq'&&d<azan+iq+5){beeped=k+'iq';beep()}
     over=`<div>${fr?'Waktu Sholat Jumat':'Waktu Iqomah '+n}</div><strong class="segera">Segera Tunaikan Sholat</strong><div>Luruskan dan rapatkan shaf, nonaktifkan HP</div>`}
-   else{cls='black';over=`<strong class="jamsholat">${hm(sec/60)}</strong>`}}}
+   else{cls='black';over=`<strong class="jamsholat">${hm(sec/60)}<span class="detik">${dt}</span></strong>`}}}
  if(!audio)stop();
  if(!over&&S.tidur){const a=S.tidurMulai,b=S.tidurSelesai,c=hm(sec/60);if(a<=b?c>=a&&c<b:c>=a||c<b){cls='black';over=`<strong>${c}</strong>`}}
  const cyc=(+S.jeda||60)+(+S.lama||15);
