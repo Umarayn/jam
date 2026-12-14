@@ -1,5 +1,8 @@
 const URL_='https://nernkisjlyandaetdhyb.supabase.co',KEY='sb_publishable_ee6u4QzFapxoOb-UdBWmDA_0gpP-WJz';
 const media=p=>URL_+'/storage/v1/object/public/jam/'+encodeURIComponent(p);
+const LATAR=[['','Masjid Senja','bg.svg'],['latar/pola-bintang.svg','Pola Bintang'],['latar/mihrab.svg','Mihrab Emas'],['latar/malam.svg','Malam Hilal'],['latar/fajar.svg','Fajar Subuh'],['latar/lentera.svg','Lentera'],['latar/navy-elegan.svg','Navy Elegan']];
+const gambar=v=>v.startsWith('latar/')?v:media(v);
+const galeri=()=>'<b>Pilih latar layar TV</b><div class="galeri">'+LATAR.map(([v,n,f])=>`<label><input type="radio" name="latar" value="${v}" ${S.bg===v?'checked':''}><img alt="" src="${f||v}"><span>${n}</span></label>`).join('')+'</div><p class="note">Ketuk gambar, lalu tekan Simpan Pengaturan.</p>';
 const api=(path,body)=>fetch(URL_+path,{method:body?'POST':'GET',cache:'no-store',headers:{apikey:KEY,'Content-Type':'application/json'},body:body&&JSON.stringify(body)}).then(async r=>{if(!r.ok)throw Object.assign(new Error((await r.json().catch(()=>({}))).error||'server'),{});return r.json()});
 const PESAN={salah:'PIN salah',terkunci:'Terlalu banyak percobaan. Coba lagi 15 menit.',format:'Format tidak didukung',data_tidak_valid:'Data tidak valid'};
 let pin='';try{pin=localStorage.getItem('jam_pin')||''}catch{}
@@ -39,7 +42,7 @@ const BLN=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','S
 
 /* ---- suara ---- */
 let ctx,playing='';const au=$('#au');
-function beep(){if(!ctx)return;for(let i=0;i<4;i++){const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=880;g.gain.value=.3;o.connect(g).connect(ctx.destination);o.start(ctx.currentTime+i*.6);o.stop(ctx.currentTime+i*.6+.3)}}
+function beep(){if(!ctx)return;for(let i=0;i<5;i++){const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=880;g.gain.value=.3;o.connect(g).connect(ctx.destination);o.start(ctx.currentTime+i*.675);o.stop(ctx.currentTime+i*.675+.3)}}
 function play(key,id){if(playing===key)return;playing=key;au.src=media(id);au.play().catch(()=>{})}
 function stop(){if(playing){au.pause();playing=''}}
 $('#unlock').onclick=()=>{ctx=new AudioContext;ctx.resume();au.play().catch(()=>{});$('#unlock').hidden=true;document.documentElement.requestFullscreen?.().catch(()=>{})};
@@ -50,7 +53,7 @@ addEventListener('resize',skala);skala();
 let beeped='',slideHtml='',overHtml='';
 function set(el,html,old){if(html!==old)el.innerHTML=html;return html}
 function tick(){if($('#tv').hidden)return;const t=now(),T=jadwal(t),sec=t.s,jum=t.dow===5;
- const tv=$('#tv');tv.className='t'+(+S.tema||0)+(S.bg?'':' noimg');const bg=S.bg?`url("${media(S.bg)}")`:'';if(tv.dataset.bg!==bg){tv.dataset.bg=bg;tv.style.backgroundImage=bg}
+ const tv=$('#tv');tv.className='t'+(+S.tema||0)+(S.bg?'':' noimg');const bg=S.bg?`url("${gambar(S.bg)}")`:'';if(tv.dataset.bg!==bg){tv.dataset.bg=bg;tv.style.backgroundImage=bg}
  $('#nm').textContent=S.nama.toUpperCase();const own=S.nama.trim().toLowerCase()==='masjid umarayn';$('#lg').hidden=!own;$('#nm').hidden=own;$('#addr').textContent=S.alamat;
  const h=hijriah(Math.floor(+t.date/864e5)+(+S.hijri||0));
  $('#day').textContent=HARI[t.dow];$('#tgl').textContent=`${t.d} ${BLN[t.m-1]} ${t.y}`;
@@ -93,17 +96,16 @@ const inp=(k,l,type='text',extra='')=>`<label>${l}<input data-k="${k}" type="${t
 const chk=(k,l)=>`<label><input type="checkbox" data-k="${k}" ${get(k)?'checked':''}>${l}</label>`;
 const area=(k,l)=>`<label>${l}<textarea rows="3" data-k="${k}">${esc(get(k))}</textarea></label>`;
 const sel=(k,l,opts)=>`<label>${l}<select data-k="${k}">${opts.map(([v,n])=>`<option value="${v}" ${String(get(k))===String(v)?'selected':''}>${n}</option>`).join('')}</select></label>`;
-const file=(k,l,acc,img)=>`<label>${l}<input type="file" accept="${acc}" data-file="${k}" ></label><input type="hidden" data-k="${k}" value="${esc(get(k))}"><div class="note" data-st="${k}">${get(k)?'✅ File sudah terpasang':'Belum ada file'}</div>${img&&get(k)?`<img class="prev" alt="" src="${media(get(k))}">`:''}${get(k)?`<button type="button" class="ghost" data-clear="${k}">Hapus</button>`:''}`;
+const file=(k,l,acc,img)=>`<label>${l}<input type="file" accept="${acc}" data-file="${k}" ></label><input type="hidden" data-k="${k}" value="${esc(get(k))}"><div class="note" data-st="${k}">${get(k)?'✅ File sudah terpasang':'Belum ada file'}</div>${img&&get(k)?`<img class="prev" alt="" src="${gambar(get(k))}">`:''}${get(k)?`<button type="button" class="ghost" data-clear="${k}">Hapus</button>`:''}`;
 const box=h=>`<div class="box">${h}</div>`;
 const PAGES={
 utama:['🕌','Pengaturan Utama','#e8920c',()=>box(inp('nama','Nama Masjid')+inp('alamat','Alamat')+sel('kota','Kota / Kabupaten',Object.keys(CITY).map(c=>[c,c]))+sel('hijri','Koreksi tanggal Hijriah',[-2,-1,0,1,2].map(v=>[v,v>0?'+'+v:v])))
  +box('<b>Jeda menuju iqamah (menit)</b><div class="cols">'+P.map(n=>inp('iq.'+n,n,'number','min=1 max=60')).join('')+'</div>'+inp('khutbah','Lama khutbah Jumat (menit)','number')+inp('shalat','Layar gelap saat sholat (menit)','number'))
- +box('<b>Koreksi waktu (menit)</b><div class="note">Cocokkan dengan jadwal Kemenag. Contoh: 2 atau -2.</div><div class="cols">'+ALL.map(n=>inp('kor.'+n,n==='Terbit'?'Syuruq':n,'number')).join('')+'</div>')
- +box(file('bg','Foto latar belakang','image/*',1))],
+ +box('<b>Koreksi waktu (menit)</b><div class="note">Cocokkan dengan jadwal Kemenag. Contoh: 2 atau -2.</div><div class="cols">'+ALL.map(n=>inp('kor.'+n,n==='Terbit'?'Syuruq':n,'number')).join('')+'</div>')],
 slide:['📢','Slideshow','#e8920c',()=>box('<b>Petugas Sholat Jumat</b>'+chk('showJumat','Tampilkan di layar')+inp('jumat.tgl','Tanggal','date')+inp('jumat.khatib','Nama Khatib')+inp('jumat.imam','Nama Imam')+inp('jumat.muadzin','Nama Muadzin / Bilal')+chk('jumatSelalu','Tampilkan setiap hari')+'<p class="note">Jika tidak dicentang, hanya tampil Kamis dan Jumat. Slide tidak tampil bila tanggalnya sudah lewat.</p>')+box(chk('showKas','Tampilkan laporan keuangan')+inp('saldo','Saldo awal (Rp)','number')+inp('masuk','Pemasukan / Jumat (Rp)','number')+inp('keluar','Pengeluaran operasional (Rp)','number'))+box(chk('showMajelis','Tampilkan jadwal kajian')+area('majelis','Jadwal kajian'))+box(chk('showInfo','Tampilkan pengumuman')+area('info','Isi pengumuman'))],
 run:['📜','Running Text','#ec4899',()=>'<p class="note">Simpan 10 pesan, pilih satu untuk tayang.</p>'+S.run.map((_,i)=>box(`<label><input type="radio" name="aktif" value="${i}" ${S.aktif==i?'checked':''}>Pesan ke-${i+1}</label><textarea rows="2" data-k="run.${i}">${esc(S.run[i])}</textarea>`)).join('')],
 tidur:['🌙','Mode Istirahat','#38bdf8',()=>box(chk('tidur','Gelapkan layar pada jam istirahat')+inp('tidurMulai','Mulai','time')+inp('tidurSelesai','Selesai','time'))],
-tema:['🎨','Ubah Tema','#a855f7',()=>box(sel('tema','Tema layar TV',[[0,'Umarayn (sesuai logo)'],[1,'Hijau Zamrud'],[2,'Terang'],[3,'Hitam Neon']]))],
+tema:['🎨','Tema & Latar','#a855f7',()=>box(galeri())+box(file('bg','Atau unggah foto sendiri','image/*',1))+box(sel('tema','Tema layar TV',[[0,'Umarayn (sesuai logo)'],[1,'Hijau Zamrud'],[2,'Terang'],[3,'Hitam Neon']]))],
 mur:['📖','Murottal / Tarhim','#0ea5e9',()=>'<p class="note">Unggah MP3, diputar sebelum adzan.</p>'+P.map(n=>box(chk(`mur.${n}.on`,'<b>'+n+'</b>')+inp(`mur.${n}.menit`,'Mulai berapa menit sebelum adzan','number','min=1 max=60')+file(`mur.${n}.file`,'File MP3','audio/*'))).join('')],
 suara:['🔊','Pilih Suara','#14b8a6',()=>box(sel('suara','Suara masuk waktu sholat',[['beep','Pip pendek'],['adzan','Suara adzan (unggah MP3)']])+file('adzan','File adzan','audio/*'))],
 infaq:['💚','Infaq & QRIS','#22c55e',()=>box(chk('infaq','Popup infaq otomatis')+inp('judul','Judul','text','maxlength=50')+inp('jeda','Jeda antar popup (detik)','number','min=30')+inp('lama','Lama tampil (detik)','number','min=5 max=60'))+box(inp('rek','Bank & nomor rekening 1')+inp('an','Atas nama 1')+inp('rek2','Bank & nomor rekening 2')+inp('an2','Atas nama 2')+file('qris','Gambar QRIS','image/*',1))]};
@@ -114,7 +116,7 @@ function render(){$('#ptitle').textContent=PAGES[page][1];$('#form').innerHTML=P
 function go(p){const tv=p==='tv';$('#tv').hidden=!tv;$('#remote').hidden=tv;page=PAGES[p]?p:'';$('#home').hidden=!!page;$('#page').hidden=!page;dirty={};if(page)render();if(tv){tick();navigator.wakeLock?.request('screen').catch(()=>{})}else stop();scrollTo(0,0)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go);const c=e.target.closest('[data-clear]');if(c){const k=c.dataset.clear;$(`[data-k="${k}"]`).value='';dirty[k]='';$(`[data-st="${k}"]`).textContent='Akan dihapus setelah disimpan';c.remove()}});
 $('#exit').onclick=()=>go('home');
-$('#form').addEventListener('input',e=>{const x=e.target;if(x.name==='aktif')dirty.aktif=+x.value;else if(x.dataset.k)dirty[x.dataset.k]=x.type==='checkbox'?x.checked:x.type==='number'?+x.value:x.value});
+$('#form').addEventListener('input',e=>{const x=e.target;if(x.name==='aktif')dirty.aktif=+x.value;else if(x.name==='latar')dirty.bg=x.value;else if(x.dataset.k)dirty[x.dataset.k]=x.type==='checkbox'?x.checked:x.type==='number'?+x.value:x.value});
 $('#form').addEventListener('change',async e=>{const x=e.target,k=x.dataset.file;if(!k||!x.files[0])return;const st=$(`[data-st="${k}"]`);st.textContent='Mengunggah…';busy++;
  try{const f=x.files[0];if(f.size>20971520)throw new Error('Maksimal 20 MB');const r=await api('/functions/v1/unggah',{pin:mintaPin(),type:f.type});
  const u=await fetch(r.url,{method:'PUT',headers:{'Content-Type':f.type},body:f});if(!u.ok)throw new Error('server');dirty[k]=r.path;st.textContent='✅ Terunggah. Tekan Simpan.'}catch(err){st.textContent='Gagal: '+(PESAN[err.message]||err.message);x.value=''}busy--});
