@@ -71,8 +71,9 @@ function tick(){if($('#tv').hidden)return;const t=now(),T=jadwal(t),sec=t.s,jum=
   if(d>=0&&d<azan+iq+sh){cls='fase';const k=t.d+n;if(beeped!==k&&d<5){beeped=k;S.suara==='adzan'&&S.adzan?0:beep()}
    if(S.suara==='adzan'&&S.adzan&&d<360){play('a'+n,S.adzan);audio=true}
    if(d<azan)over=`<div>Telah masuk waktu</div><strong class="nama">${label(n).toUpperCase()}</strong><div class="jam">${hm(T[n])}</div>${fr?'':`<div class="hitung">Iqamah dalam <b>${String(Math.floor((azan+iq-d)/60)).padStart(2,'0')}:${String((azan+iq-d)%60).padStart(2,'0')}</b></div>`}`;
+   else if(fr&&d<azan+iq){over=`<div>Harap Tenang</div><strong class="segera">Khutbah Sedang<br>Berlangsung</strong><div class="jam">${hm(sec/60)}</div>`}
    else if(d<azan+iq){const l=azan+iq-d;over=`<div>${fr?'Khutbah Jumat':'Menuju Waktu Iqamah '+n}</div><strong>${(String(Math.floor(l/60)).padStart(2,'0')+':'+String(l%60).padStart(2,'0')).replace(/\d/g,'<i>$&</i>')}</strong><div>Perbanyak doa di antara adzan dan iqamah</div>`}
-   else if(d<azan+iq+60){if(beeped!==k+'iq'&&d<azan+iq+5){beeped=k+'iq';beep()}
+   else if(!fr&&d<azan+iq+60){if(beeped!==k+'iq'&&d<azan+iq+5){beeped=k+'iq';beep()}
     over=`<div>${fr?'Waktu Sholat Jumat':'Waktu Iqamah '+n}</div><strong class="segera">Segera<br>Tunaikan Sholat</strong><div>Luruskan dan rapatkan shaf, nonaktifkan HP</div>`}
    else{cls='black';over=`<strong class="jamsholat">${hm(sec/60)}</strong>`}}}
  if(!audio)stop();
