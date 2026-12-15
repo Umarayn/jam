@@ -85,7 +85,7 @@ function tick(){if($('#tv').hidden)return;const t=now(),T=jadwal(t),sec=t.s,jum=
    else if(d<azan+iq){const l=azan+iq-d;over=`<div>${fr?'Khutbah Jumat':'Menuju Waktu Iqamah '+n}</div><strong>${(String(Math.floor(l/60)).padStart(2,'0')+':'+String(l%60).padStart(2,'0')).replace(/\d/g,'<i>$&</i>')}</strong><div>Perbanyak doa di antara adzan dan iqamah</div>`}
    else if(!fr&&d<azan+iq+60){if(beeped!==k+'iq'&&d<azan+iq+5){beeped=k+'iq';beep()}
     over=`<div>${fr?'Waktu Sholat Jumat':'Waktu Iqamah '+n}</div><strong class="segera">Segera<br>Tunaikan Sholat</strong><div>Luruskan dan rapatkan shaf, nonaktifkan HP</div>`}
-   else{cls='black';over=`<strong class="jamsholat">${hm(sec/60)}</strong>`}}}
+   else{cls='black sholat';over=`<strong class="jamsholat">${hm(sec/60)}</strong>`}}}
  if(!audio)stop();
  if(!over&&S.tidur){const a=S.tidurMulai,b=S.tidurSelesai,c=hm(sec/60);if(a<=b?c>=a&&c<b:c>=a||c<b){cls='black';over=`<strong>${c}</strong>`}}
  const cyc=(+S.jeda||60)+(+S.lama||15);
