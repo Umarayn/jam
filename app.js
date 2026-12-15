@@ -3,6 +3,16 @@ const media=p=>URL_+'/storage/v1/object/public/jam/'+encodeURIComponent(p);
 const LATAR=[['','Masjid Senja','bg.svg'],['latar/pola-bintang.svg','Pola Bintang'],['latar/mihrab.svg','Mihrab Emas'],['latar/malam.svg','Malam Hilal'],['latar/fajar.svg','Fajar Subuh'],['latar/lentera.svg','Lentera'],['latar/navy-elegan.svg','Navy Elegan'],['latar/khatam-emas.svg','Khatam Emas'],['latar/girih.svg','Girih'],['latar/arabesque.svg','Arabesque'],['latar/kisi-maroko.svg','Kisi Maroko'],['latar/anyaman.svg','Anyaman Emas'],['latar/navy-polos.svg','Navy Polos'],['latar/putih-polos.svg','Putih Polos'],['latar/putih-bintang.svg','Putih Bintang'],['latar/putih-arabesque.svg','Putih Arabesque'],['latar/putih-girih.svg','Putih Girih']];
 const gambar=v=>v.startsWith('latar/')?v+'?v=20':media(v);
 const galeri=()=>'<b>Pilih latar layar TV</b><div class="galeri">'+LATAR.map(([v,n,f])=>`<label><input type="radio" name="latar" value="${v}" ${S.bg===v?'checked':''}><img alt="" src="${f||gambar(v)}"><span>${n}</span></label>`).join('')+'</div><p class="note">Ketuk gambar, lalu tekan Simpan Pengaturan.</p>';
+const MUTIARA=[
+['Ayat Al-Qur’an','Ingatlah, hanya dengan mengingat Allah hati menjadi tenteram.','QS. Ar-Ra’d: 28'],
+['Hadits Pilihan','Senyummu di hadapan saudaramu adalah sedekah bagimu.','HR. Tirmidzi no. 1956'],
+['Ayat Al-Qur’an','Allah telah menghalalkan jual beli dan mengharamkan riba.','QS. Al-Baqarah: 275'],
+['Hadits Pilihan','Bacalah Al-Qur’an, karena ia akan datang pada hari kiamat memberi syafaat bagi pembacanya.','HR. Muslim no. 804'],
+['Ayat Al-Qur’an','Wahai orang-orang yang beriman, mohonlah pertolongan dengan sabar dan shalat.','QS. Al-Baqarah: 153'],
+['Hadits Pilihan','Shalat berjamaah lebih utama 27 derajat daripada shalat sendirian.','HR. Bukhari & Muslim'],
+['Hadits Pilihan','Sebaik-baik kalian adalah yang belajar Al-Qur’an dan mengajarkannya.','HR. Bukhari no. 5027'],
+['Hadits Pilihan','Siapa yang membangun masjid karena Allah, Allah bangunkan baginya rumah di surga.','HR. Bukhari & Muslim'],
+['Hadits Pilihan','Bersuci itu separuh dari iman. Yuk, jaga kebersihan masjid kita.','HR. Muslim no. 223']];
 const api=(path,body)=>fetch(URL_+path,{method:body?'POST':'GET',cache:'no-store',headers:{apikey:KEY,'Content-Type':'application/json'},body:body&&JSON.stringify(body)}).then(async r=>{if(!r.ok)throw Object.assign(new Error((await r.json().catch(()=>({}))).error||'server'),{});return r.json()});
 const PESAN={salah:'PIN salah',terkunci:'Terlalu banyak percobaan. Coba lagi 15 menit.',format:'Format tidak didukung',data_tidak_valid:'Data tidak valid'};
 let pin='';try{pin=localStorage.getItem('jam_pin')||''}catch{}
@@ -12,7 +22,7 @@ const P=['Subuh','Dzuhur','Ashar','Maghrib','Isya'],ALL=['Imsak','Subuh','Terbit
 const CITY={Makassar:[-5.1477,119.4327,8],Maros:[-5.006,119.573,8],Gowa:[-5.21,119.45,8],Parepare:[-4.01,119.62,8],Jakarta:[-6.2,106.82,7],Bandung:[-6.91,107.61,7],Surabaya:[-7.25,112.75,7],Balikpapan:[-1.24,116.83,8],Jayapura:[-2.53,140.72,9]};
 const DEF={nama:'Masjid Umarayn',alamat:'Berdaya dengan Muamalah',kota:'Makassar',hijri:0,
 iq:{Subuh:30,Dzuhur:18,Ashar:18,Maghrib:13,Isya:18},kor:Object.fromEntries(ALL.map(n=>[n,0])),khutbah:30,shalat:10,
-bg:'',tema:0,showJumat:true,jumatSelalu:false,jumat:{tgl:'2026-12-11',khatib:'Ust. Dr. Arfan Arifuddin, M.Ag.',imam:'Ust. Fuad Khairi',muadzin:'Akh Abdurrahman bin Arifin Lihawa'},showKas:true,saldo:848650,masuk:497000,keluar:0,showMajelis:true,majelis:'',showInfo:false,info:'',
+bg:'',tema:0,showJumat:true,jumatSelalu:false,jumat:{tgl:'2026-12-11',khatib:'Ust. Dr. Arfan Arifuddin, M.Ag.',imam:'Ust. Fuad Khairi',muadzin:'Akh Abdurrahman bin Arifin Lihawa'},showKas:true,saldo:848650,masuk:497000,keluar:0,showMajelis:true,majelis:'',showInfo:false,info:'',showMutiara:true,foto1:'',foto2:'',foto3:'',foto4:'',foto5:'',foto6:'',
 run:['Masjid Umarayn Makassar — Jalan Inspeksi PAM Nipa-nipa','Mohon luruskan dan rapatkan shaf, serta nonaktifkan HP.','','','','','','','',''],aktif:0,
 tidur:false,tidurMulai:'22:00',tidurSelesai:'03:30',suara:'beep',adzan:'',
 mur:Object.fromEntries(P.map(n=>[n,{on:false,menit:10,file:''}])),
@@ -88,7 +98,13 @@ function tick(){if($('#tv').hidden)return;const t=now(),T=jadwal(t),sec=t.s,jum=
  if(S.showKas)sl.push(`<h3>Laporan Keuangan Masjid</h3>Saldo awal: ${rp(S.saldo)}<br>Pemasukan: ${rp(S.masuk)}<br>Pengeluaran: ${rp(S.keluar)}<br><b>Saldo akhir: ${rp(+S.saldo+ +S.masuk-S.keluar)}</b>`);
  if(S.showMajelis&&S.majelis)sl.push(`<h3>Jadwal Kajian</h3>${esc(S.majelis)}`);
  if(S.showInfo&&S.info)sl.push(`<h3>Pengumuman</h3>${esc(S.info)}`);
- const tampil=sl.length&&sec%30>=12;$('#fs').classList.toggle('off',!tampil);$('#fj').classList.toggle('off',!!tampil);if(tampil){const el=$('#slide'),html=sl[Math.floor(sec/30)%sl.length];if(html!==slideHtml){el.innerHTML=slideHtml=html;let u=35;el.style.fontSize=u+'px';while(u>18&&el.scrollHeight>el.clientHeight+1)el.style.fontSize=(--u)+'px'}}}
+ const fotos=[1,2,3,4,5,6].map(i=>S['foto'+i]).filter(Boolean);fotos.forEach(f=>sl.push({foto:f}));
+ if(S.showMutiara)sl.push({mutiara:1});
+ const ke=Math.floor(sec/30);let isi=sl[ke%sl.length];
+ if(isi&&isi.mutiara){const [j,teks,sumber]=MUTIARA[Math.floor(ke/sl.length)%MUTIARA.length];isi=`<h3>${j}</h3>“${teks}”<br><b>${sumber}</b>`}
+ const jalan=!!isi&&sec%30>=12,foto=jalan&&isi.foto&&!over,tampil=jalan&&!isi.foto;
+ const bf=$('#foto');bf.hidden=!foto;if(foto){const u=media(isi.foto),im=$('#fimg');if(im.getAttribute('src')!==u)im.src=u;$('#fjam').textContent=hm(sec/60)}
+ $('#fs').classList.toggle('off',!tampil);$('#fj').classList.toggle('off',!!tampil);if(tampil){const el=$('#slide'),html=isi;if(html!==slideHtml){el.innerHTML=slideHtml=html;let u=35;el.style.fontSize=u+'px';while(u>18&&el.scrollHeight>el.clientHeight+1)el.style.fontSize=(--u)+'px'}}}
 setInterval(tick,1000);
 
 /* ---- remote ---- */
@@ -103,7 +119,7 @@ const PAGES={
 utama:['🕌','Pengaturan Utama','#e8920c',()=>box(inp('nama','Nama Masjid')+inp('alamat','Alamat')+sel('kota','Kota / Kabupaten',Object.keys(CITY).map(c=>[c,c]))+sel('hijri','Koreksi tanggal Hijriah',[-2,-1,0,1,2].map(v=>[v,v>0?'+'+v:v])))
  +box('<b>Jeda dari adzan ke iqamah (menit)</b><div class="cols">'+P.map(n=>inp('iq.'+n,n,'number','min=1 max=60')).join('')+'</div>'+inp('khutbah','Lama khutbah Jumat (menit)','number')+inp('shalat','Layar gelap saat sholat (menit)','number'))
  +box('<b>Koreksi waktu (menit)</b><div class="note">Cocokkan dengan jadwal Kemenag. Contoh: 2 atau -2.</div><div class="cols">'+ALL.map(n=>inp('kor.'+n,n==='Terbit'?'Syuruq':n,'number')).join('')+'</div>')],
-slide:['📢','Slideshow','#e8920c',()=>box('<b>Petugas Sholat Jumat</b>'+chk('showJumat','Tampilkan di layar')+inp('jumat.tgl','Tanggal','date')+inp('jumat.khatib','Nama Khatib')+inp('jumat.imam','Nama Imam')+inp('jumat.muadzin','Nama Muadzin / Bilal')+chk('jumatSelalu','Tampilkan setiap hari')+'<p class="note">Jika tidak dicentang, hanya tampil Kamis dan Jumat. Slide tidak tampil bila tanggalnya sudah lewat.</p>')+box(chk('showKas','Tampilkan laporan keuangan')+inp('saldo','Saldo awal (Rp)','number')+inp('masuk','Pemasukan / Jumat (Rp)','number')+inp('keluar','Pengeluaran operasional (Rp)','number'))+box(chk('showMajelis','Tampilkan jadwal kajian')+area('majelis','Jadwal kajian'))+box(chk('showInfo','Tampilkan pengumuman')+area('info','Isi pengumuman'))],
+slide:['📢','Slideshow','#e8920c',()=>box('<b>Petugas Sholat Jumat</b>'+chk('showJumat','Tampilkan di layar')+inp('jumat.tgl','Tanggal','date')+inp('jumat.khatib','Nama Khatib')+inp('jumat.imam','Nama Imam')+inp('jumat.muadzin','Nama Muadzin / Bilal')+chk('jumatSelalu','Tampilkan setiap hari')+'<p class="note">Jika tidak dicentang, hanya tampil Kamis dan Jumat. Slide tidak tampil bila tanggalnya sudah lewat.</p>')+box(chk('showKas','Tampilkan laporan keuangan')+inp('saldo','Saldo awal (Rp)','number')+inp('masuk','Pemasukan / Jumat (Rp)','number')+inp('keluar','Pengeluaran operasional (Rp)','number'))+box(chk('showMutiara','Tampilkan ayat & hadits (bergantian)'))+box('<b>Slide foto / poster</b><p class="note">Tampil satu layar penuh di luar waktu sholat. Paling pas foto mendatar 16:9.</p>'+[1,2,3,4,5,6].map(i=>file('foto'+i,'Foto '+i,'image/*',1)).join(''))+box(chk('showMajelis','Tampilkan jadwal kajian')+area('majelis','Jadwal kajian'))+box(chk('showInfo','Tampilkan pengumuman')+area('info','Isi pengumuman'))],
 run:['📜','Running Text','#ec4899',()=>'<p class="note">Simpan 10 pesan, pilih satu untuk tayang.</p>'+S.run.map((_,i)=>box(`<label><input type="radio" name="aktif" value="${i}" ${S.aktif==i?'checked':''}>Pesan ke-${i+1}</label><textarea rows="2" data-k="run.${i}">${esc(S.run[i])}</textarea>`)).join('')],
 tidur:['🌙','Mode Istirahat','#38bdf8',()=>box(chk('tidur','Gelapkan layar pada jam istirahat')+inp('tidurMulai','Mulai','time')+inp('tidurSelesai','Selesai','time'))],
 tema:['🎨','Tema & Latar','#a855f7',()=>box(galeri())+box(file('bg','Atau unggah foto sendiri','image/*',1))+box(sel('tema','Tema layar TV',[[0,'Umarayn (sesuai logo)'],[1,'Hijau Zamrud'],[2,'Terang'],[3,'Hitam Neon']]))],
