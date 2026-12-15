@@ -54,7 +54,7 @@ let beeped='',slideHtml='',overHtml='';
 function set(el,html,old){if(html!==old)el.innerHTML=html;return html}
 function tick(){if($('#tv').hidden)return;const t=now(),T=jadwal(t),sec=t.s,jum=t.dow===5;
  const tv=$('#tv');tv.className='t'+(+S.tema||0)+(S.bg?'':' noimg')+(S.bg.startsWith('latar/putih')?' terang':'');const bg=S.bg?`url("${gambar(S.bg)}")`:'';if(tv.dataset.bg!==bg){tv.dataset.bg=bg;tv.style.backgroundImage=bg}
- $('#nm').textContent=S.nama.toUpperCase();const own=S.nama.trim().toLowerCase()==='masjid umarayn';$('#lg').hidden=!own;$('#nm').hidden=own;$('#addr').textContent=S.alamat;$('#addr').hidden=own;$('#tag').textContent=S.alamat;
+ $('#nm').textContent=S.nama.toUpperCase();const own=S.nama.trim().toLowerCase()==='masjid umarayn';$('#lg').hidden=!own;$('#nm').hidden=own;$('#addr').textContent=S.alamat;$('#addr').hidden=own;
  const h=hijriah(Math.floor(+t.date/864e5)+(+S.hijri||0));
  $('#day').textContent=HARI[t.dow];$('#tgl').textContent=`${t.d} ${BLN[t.m-1]} ${t.y}`;
  $('#hb').textContent=h.b;$('#hij').textContent=`${h.d} ${h.y} H`;
