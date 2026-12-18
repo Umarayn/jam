@@ -63,7 +63,7 @@ addEventListener('resize',skala);skala();
 let beeped='',slideHtml='',overHtml='';
 function set(el,html,old){if(html!==old)el.innerHTML=html;return html}
 function tick(){if($('#tv').hidden)return;const t=now(),T=jadwal(t),sec=t.s,jum=t.dow===5;
- const tv=$('#tv');const kl=S.gayaTv==='klasik',BG=S.bg;tv.className='t'+(+S.tema||0)+(BG?'':' noimg')+(BG.startsWith('latar/putih')?' terang':'')+(kl?' klasik':'');const isV=BG.endsWith('.mp4'),vid=$('#tvvid'),bg=BG&&!isV?`url("${gambar(BG)}")`:'';vid.hidden=!isV;$('#tvtint').hidden=!isV;if(isV){if(vid.getAttribute('src')!==BG){vid.src=BG;vid.play().catch(()=>{})}else if(vid.paused)vid.play().catch(()=>{})}else if(vid.getAttribute('src')){vid.removeAttribute('src');vid.load()};;if(tv.dataset.bg!==bg){tv.dataset.bg=bg;tv.style.backgroundImage=bg}
+ const tv=$('#tv');const kl=S.gayaTv==='klasik',BG=S.bg;tv.className='t'+(+S.tema||0)+(BG?'':' noimg')+(BG.startsWith('latar/putih')?' terang':'')+(kl?' klasik':'')+(BG.endsWith('.mp4')?' vid':'');const isV=BG.endsWith('.mp4'),vid=$('#tvvid'),bg=BG&&!isV?`url("${gambar(BG)}")`:'';vid.hidden=!isV;$('#tvtint').hidden=!isV;if(isV){if(vid.getAttribute('src')!==BG){vid.src=BG;vid.play().catch(()=>{})}else if(vid.paused)vid.play().catch(()=>{})}else if(vid.getAttribute('src')){vid.removeAttribute('src');vid.load()};;if(tv.dataset.bg!==bg){tv.dataset.bg=bg;tv.style.backgroundImage=bg}
  $('#nm').textContent=S.nama.toUpperCase();const own=S.nama.trim().toLowerCase()==='masjid umarayn';$('#lg').hidden=!own;$('#nm').hidden=own;$('#addr').textContent=S.alamat;$('#addr').hidden=own;
  const h=hijriah(Math.floor(+t.date/864e5)+(+S.hijri||0));
  $('#day').textContent=HARI[t.dow];$('#tgl').textContent=`${t.d} ${BLN[t.m-1]} ${t.y}`;
