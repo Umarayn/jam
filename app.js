@@ -67,7 +67,7 @@ function tick(){if($('#tv').hidden)return;const t=now(),T=jadwal(t),sec=t.s,jum=
  $('#nm').textContent=S.nama.toUpperCase();const own=S.nama.trim().toLowerCase()==='masjid umarayn';$('#lg').hidden=!own;$('#nm').hidden=own;$('#addr').textContent=S.alamat;$('#addr').hidden=own;
  const h=hijriah(Math.floor(+t.date/864e5)+(+S.hijri||0));
  $('#day').textContent=HARI[t.dow];$('#tgl').textContent=`${t.d} ${BLN[t.m-1]} ${t.y}`;
- const HA=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'],BA=['محرم','صفر','ربيع الأول','ربيع الآخر','جمادى الأولى','جمادى الآخرة','رجب','شعبان','رمضان','شوال','ذو القعدة','ذو الحجة'],AR=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);$('#hb').textContent=HA[t.dow];$('#hij').textContent=`${AR(h.d)} ${BA[HB.indexOf(h.b)]} ${AR(h.y)} هـ`;
+ const HA=['Al-Ahad','Al-Itsnain',"Ats-Tsulatsa'","Al-Arba'a'",'Al-Khamis',"Al-Jumu'ah",'As-Sabt'];$('#hb').textContent=HA[t.dow];$('#hij').textContent=`${h.d} ${h.b} ${h.y} H`;
  const c=hm(sec/60).split(':');$('#ck1').textContent=c[0];$('#ck2').textContent=c[1];$('#sep').style.opacity=sec%2?.25:1;
  [['hh',(sec/120)%360],['hmn',(sec/10)%360],['hs',(sec%60)*6]].forEach(([i,a])=>document.getElementById(i).setAttribute('transform',`rotate(${a} 100 100)`));
  const label=n=>n==='Terbit'?'Syuruq':jum&&n==='Dzuhur'?'Jumat':n;
