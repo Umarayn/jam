@@ -132,7 +132,7 @@ function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeou
 function render(){$('#ptitle').textContent=PAGES[page][1];$('#form').innerHTML=PAGES[page][3]()}
 function go(p){const tv=p==='tv';$('#tv').hidden=!tv;$('#remote').hidden=tv;page=PAGES[p]?p:'';$('#home').hidden=!!page;$('#page').hidden=!page;dirty={};if(page)render();if(tv){tick();navigator.wakeLock?.request('screen').catch(()=>{})}else stop();scrollTo(0,0)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go);const c=e.target.closest('[data-clear]');if(c){const k=c.dataset.clear;$(`[data-k="${k}"]`).value='';dirty[k]='';$(`[data-st="${k}"]`).textContent='Akan dihapus setelah disimpan';c.remove()}});
-$('#exit').onclick=()=>go('home');
+{let ex=[];$('#exit').onclick=()=>{const n=Date.now();ex=ex.filter(t=>n-t<2000);ex.push(n);if(ex.length>=3){ex=[];go('home')}}}
 $('#form').addEventListener('input',e=>{const x=e.target;if(x.name==='aktif')dirty.aktif=+x.value;else if(x.name==='latar')dirty.bg=x.value;else if(x.dataset.k)dirty[x.dataset.k]=x.type==='checkbox'?x.checked:x.type==='number'?+x.value:x.value});
 $('#form').addEventListener('change',async e=>{const x=e.target,k=x.dataset.file;if(!k||!x.files[0])return;const st=$(`[data-st="${k}"]`);st.textContent='Mengunggah…';busy++;
  try{const f=x.files[0];if(f.size>20971520)throw new Error('Maksimal 20 MB');const r=await api('/functions/v1/unggah',{pin:mintaPin(),type:f.type});
